@@ -77,7 +77,6 @@
   </div>
 </div>
 
-<!-- VULNERABILITY: XSS via URL hash parameter -->
 <script>
   // support for multiple languages coming soon!
   try {
@@ -85,7 +84,6 @@
     if (hashParam) {
       var paramName = hashParam.split('=')[0];
       var paramValue = decodeURIComponent(hashParam.split('=')[1]);
-      // VULNERABLE: Directly writing user input to DOM
       document.write("<div class='alert alert-info mt-3'>" + paramValue + "</div>");
     }
   } catch(err) {

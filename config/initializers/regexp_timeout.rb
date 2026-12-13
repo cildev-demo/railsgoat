@@ -7,6 +7,5 @@
 # This is a Rails 8 security feature that prevents catastrophic backtracking
 # in regular expressions from hanging the application.
 #
-# See: R8-A1-ReDoS tutorial in wiki for exploitation details
 
 Regexp.timeout = 1.0  # 1 second timeout
