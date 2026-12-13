@@ -7,13 +7,27 @@ class BenefitFormsController < ApplicationController
   end
 
   def download
-   begin
-     path = params[:name]
-     file = params[:type].constantize.new(path)
-     send_file file, disposition: "attachment"
-   rescue
-     redirect_to user_benefit_forms_path(user_id: current_user.id)
-   end
+    requested = params[:name].to_s
+
+    if requested == "public/docs/Health_n_Stuff.pdf"
+      file = Rails.root.join("public", "docs", "Health_n_Stuff.pdf")
+    elsif requested == "public/docs/Dental_n_Stuff.pdf"
+      file = Rails.root.join("public", "docs", "Dental_n_Stuff.pdf")
+    elsif requested.start_with?("public/data/")
+      data_dir = Rails.root.join("public", "data")
+      basename = File.basename(requested)
+      safe_name = Dir.children(data_dir).find { |entry| entry == basename && entry != ".gitkeep" }
+      candidate = data_dir.join(safe_name) if safe_name
+      file = candidate if candidate && File.file?(candidate)
+    end
+
+    if file
+      send_file file, disposition: "attachment"
+    else
+      redirect_to user_benefit_forms_path(user_id: current_user.id)
+    end
+  rescue StandardError
+    redirect_to user_benefit_forms_path(user_id: current_user.id)
   end
 
   def redirect_to_benefit_forms
