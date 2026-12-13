@@ -30,14 +30,13 @@ class PasswordResetsController < ApplicationController
   end
 
   def send_forgot_password
-    @user = User.find_by_email(params[:email]) unless params[:email].nil?
+    return if params[:email].nil?
 
-    if @user && password_reset_mailer(@user)
-      flash[:success] = "Password reset email sent to #{params[:email]}"
-      redirect_to :login
-    else
-      flash[:error] = "There was an issue sending password reset email to #{params[:email]}".html_safe unless params[:email].nil?
-    end
+    @user = User.find_by_email(params[:email])
+    password_reset_mailer(@user) if @user
+
+    flash[:info] = "If an account exists for that email address, a password reset email has been sent."
+    redirect_to :login
   end
 
   private

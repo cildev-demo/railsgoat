@@ -42,14 +42,14 @@ class User < ApplicationRecord
   def self.authenticate(email, password)
     auth = nil
     user = find_by_email(email)
-    raise "#{email} doesn't exist!" if !(user)
+    raise "Invalid email or password!" if !(user)
     stored = user.password.to_s
     if stored.match?(/\A[0-9a-f]{32}\z/)
       if ActiveSupport::SecurityUtils.secure_compare(stored, Digest::MD5.hexdigest(password.to_s))
         user.update_columns(password: BCrypt::Password.create(password.to_s).to_s)
         auth = user
       else
-        raise "Incorrect Password!"
+        raise "Invalid email or password!"
       end
     else
       begin
@@ -57,7 +57,7 @@ class User < ApplicationRecord
       rescue BCrypt::Errors::InvalidHash
         auth = nil
       end
-      raise "Incorrect Password!" unless auth
+      raise "Invalid email or password!" unless auth
     end
     return auth
   end
