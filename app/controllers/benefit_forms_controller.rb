@@ -8,17 +8,20 @@ class BenefitFormsController < ApplicationController
 
   def download
     requested = params[:name].to_s
+    file = nil
 
     if requested == "public/docs/Health_n_Stuff.pdf"
       file = Rails.root.join("public", "docs", "Health_n_Stuff.pdf")
     elsif requested == "public/docs/Dental_n_Stuff.pdf"
       file = Rails.root.join("public", "docs", "Dental_n_Stuff.pdf")
     elsif requested.start_with?("public/data/")
-      data_dir = Rails.root.join("public", "data")
+      data_dir = user_data_dir
       basename = File.basename(requested)
-      safe_name = Dir.children(data_dir).find { |entry| entry == basename && entry != ".gitkeep" }
-      candidate = data_dir.join(safe_name) if safe_name
-      file = candidate if candidate && File.file?(candidate)
+      if Dir.exist?(data_dir)
+        safe_name = Dir.children(data_dir).find { |entry| entry == basename && entry != ".gitkeep" }
+        candidate = data_dir.join(safe_name) if safe_name
+        file = candidate if candidate && File.file?(candidate)
+      end
     end
 
     if file
@@ -69,10 +72,10 @@ class BenefitFormsController < ApplicationController
     end
 
     begin
-      Benefits.save(file, params[:benefits][:backup])
+      Benefits.save(file, params[:benefits][:backup], current_user.id)
       flash[:success] = "File '#{file.original_filename}' uploaded successfully!"
-    rescue => e
-      flash[:error] = "Failed to upload file: #{e.message}"
+    rescue StandardError
+      flash[:error] = "Failed to upload file. Please try again."
     end
 
     redirect_to user_benefit_forms_path(user_id: current_user.id)
@@ -80,15 +83,23 @@ class BenefitFormsController < ApplicationController
 
   private
 
+  def user_data_dir
+    Rails.root.join("public", "data", current_user.id.to_s)
+  end
+
   def load_uploaded_files
-    data_path = Rails.root.join("public", "data")
-    @uploaded_files = Dir.glob("#{data_path}/*").reject { |f| File.directory?(f) || File.basename(f) == '.gitkeep' }.map do |file|
-      {
-        name: File.basename(file),
-        size: File.size(file),
-        modified: File.mtime(file)
-      }
-    end.sort_by { |f| f[:modified] }.reverse
+    data_path = user_data_dir
+    @uploaded_files = if Dir.exist?(data_path)
+      Dir.glob("#{data_path}/*").reject { |f| File.directory?(f) || File.basename(f) == '.gitkeep' }.map do |file|
+        {
+          name: File.basename(file),
+          size: File.size(file),
+          modified: File.mtime(file)
+        }
+      end.sort_by { |f| f[:modified] }.reverse
+    else
+      []
+    end
   end
 
 end

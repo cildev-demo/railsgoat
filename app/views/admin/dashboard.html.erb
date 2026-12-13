@@ -55,7 +55,7 @@ function makeActive() {
 }
 
 function loadTable() {
-  $("#userDataTable").load("/admin/" + <%= params[:admin_id] %> + "/get_all_users");
+  $("#userDataTable").load("/admin/" + <%= current_user.id.to_json %> + "/get_all_users");
 }
 
 $(document).ready(function() {

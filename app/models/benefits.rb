@@ -5,8 +5,10 @@ class Benefits < ApplicationRecord
 
   ALLOWED_EXTENSIONS = %w[.pdf .doc .docx .jpg .jpeg .png].freeze
 
-  def self.save(file, backup = false)
+  def self.save(file, backup = false, user_id = nil)
     data_path = Rails.root.join("public", "data")
+    data_path = data_path.join(user_id.to_s) unless user_id.nil?
+    FileUtils.mkdir_p(data_path)
     safe_name = safe_file_name(file)
     full_file_name = data_path.join(safe_name)
     File.open(full_file_name, "wb+") do |f|
