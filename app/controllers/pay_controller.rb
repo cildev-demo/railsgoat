@@ -26,7 +26,7 @@ class PayController < ApplicationController
   end
 
   def destroy
-    pay = Pay.find_by_id(params[:id])
+    pay = current_user.pay.find_by(id: params[:id])
     if pay.present? and pay.destroy
       flash[:success] = "Successfully Deleted Entry"
     else
@@ -36,7 +36,9 @@ class PayController < ApplicationController
   end
 
   def decrypted_bank_acct_num
-    decrypted = Encryption.decrypt_sensitive_value(params[:value_to_decrypt])
+    pay = current_user.pay.find_by(bank_account_num: params[:value_to_decrypt].to_s)
+    decrypted = pay ? Encryption.decrypt_sensitive_value(pay.bank_account_num) : nil
+
     respond_to do |format|
       format.json { render json: {account_num: decrypted || "No Data" } }
     end
