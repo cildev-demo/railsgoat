@@ -10,7 +10,7 @@ class TutorialsController < ApplicationController
   def redos_email
     email = params[:email]
 
-    email_pattern = /^([a-zA-Z0-9_\-\.]+)@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.)|(([a-zA-Z0-9\-]+\.)+))([a-zA-Z]{2,4}|[0-9]{1,3})(\]?)$/
+    email_pattern = URI::MailTo::EMAIL_REGEXP
 
     begin
       start_time = Time.now
@@ -37,7 +37,7 @@ class TutorialsController < ApplicationController
   def redos_username
     username = params[:username]
 
-    username_pattern = /^(a+)+$/
+    username_pattern = /\Aa+\z/
 
     begin
       start_time = Time.now

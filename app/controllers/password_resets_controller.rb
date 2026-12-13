@@ -2,8 +2,10 @@
 class PasswordResetsController < ApplicationController
   skip_before_action :authenticated
 
+  RESET_TOKEN_TTL = 30.minutes
+
   def reset_password
-    user = Marshal.load(Base64.decode64(params[:user])) unless params[:user].nil?
+    user = user_from_reset_token(params[:user])
 
     if user && params[:password] && params[:confirm_password] && params[:password] == params[:confirm_password]
       user.password = params[:password]
@@ -18,6 +20,7 @@ class PasswordResetsController < ApplicationController
 
   def confirm_token
     if !params[:token].nil? && is_valid?(params[:token])
+      @reset_token = params[:token]
       flash[:success] = "Password reset token confirmed! Please create a new password."
       render "password_resets/reset_password"
     else
@@ -44,20 +47,33 @@ class PasswordResetsController < ApplicationController
     UserMailer.forgot_password(user.email, token).deliver
   end
 
-  def generate_token(id, email)
-    hash = Digest::MD5.hexdigest(email)
-    "#{id}-#{hash}"
+  def generate_token(id, _email)
+    payload = "#{id}:#{SecureRandom.hex(32)}:#{Time.current.to_i}"
+    signature = OpenSSL::HMAC.hexdigest("SHA256", reset_secret, payload)
+    Base64.urlsafe_encode64("#{payload}:#{signature}", padding: false)
   end
 
   def is_valid?(token)
-    if token =~ /(?<user>\d+)-(?<email_hash>[A-Z0-9]{32})/i
+    @user = user_from_reset_token(token)
+    !@user.nil?
+  end
 
-      # Fetch the user by their id, and hash their email address
-      @user = User.find_by(id: $~[:user])
-      email = Digest::MD5.hexdigest(@user.email)
+  def user_from_reset_token(token)
+    decoded = Base64.urlsafe_decode64(token.to_s)
+    id, nonce, issued_at, signature = decoded.split(":", 4)
+    return nil if id.blank? || nonce.blank? || issued_at.blank? || signature.blank?
 
-      # Compare and validate our hashes
-      return true if email == $~[:email_hash]
-    end
+    payload = "#{id}:#{nonce}:#{issued_at}"
+    expected = OpenSSL::HMAC.hexdigest("SHA256", reset_secret, payload)
+    return nil unless ActiveSupport::SecurityUtils.secure_compare(expected, signature)
+    return nil if Time.at(issued_at.to_i) < RESET_TOKEN_TTL.ago
+
+    User.find_by(id: id)
+  rescue ArgumentError, TypeError
+    nil
+  end
+
+  def reset_secret
+    Rails.application.secret_key_base
   end
 end
