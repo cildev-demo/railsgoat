@@ -5,15 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>RailsGoat - OWASP Security Training</title>
 
-  <%#= csrf_meta_tags %> <!-- <~ What is this for? I hear it helps w/ JS and Sea-surfing.....whatevz -->
 
-  <!-- VULNERABILITY A03:2025 - Software Supply Chain Failures
-       Missing Subresource Integrity (SRI) checks on CDN assets
-       If the CDN is compromised, malicious code can be injected without detection
-
-       SECURE: Should include integrity="sha384-..." crossorigin="anonymous"
-       See: /tutorials/supply_chain for exploitation details
-  -->
 
   <!-- Load jQuery FIRST - other scripts depend on it -->
   <script src="https://cdn.jsdelivr.net/npm/jquery@3.6.0/dist/jquery.min.js"></script>
@@ -420,7 +412,6 @@
       }
     }
 
-    /* VULNERABILITY: XSS via cookie font-size */
 <%
 if cookies[:font]
 %>

@@ -7,19 +7,9 @@ class TutorialsController < ApplicationController
     # Render credentials page with layout
   end
 
-  # VULNERABILITY: Regular Expression Denial of Service (ReDoS)
-  # This endpoint demonstrates how malicious input can cause catastrophic backtracking
-  # in regular expressions, potentially hanging the application.
-  #
-  # In Rails 8, Regexp.timeout is set to 1 second by default, which prevents
-  # infinite hangs but still allows attackers to consume server resources.
-  #
-  # Tutorial: See wiki R8-A1-ReDoS for exploitation details
   def redos_email
     email = params[:email]
 
-    # VULNERABLE: Complex email regex with nested quantifiers
-    # This pattern is susceptible to catastrophic backtracking
     email_pattern = /^([a-zA-Z0-9_\-\.]+)@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.)|(([a-zA-Z0-9\-]+\.)+))([a-zA-Z]{2,4}|[0-9]{1,3})(\]?)$/
 
     begin
@@ -44,16 +34,9 @@ class TutorialsController < ApplicationController
     end
   end
 
-  # VULNERABILITY: ReDoS with nested quantifiers
-  # Even worse than the email example - this demonstrates pure nested quantifiers
-  # which cause exponential backtracking.
-  #
-  # Tutorial: See wiki R8-A1-ReDoS for exploitation details
   def redos_username
     username = params[:username]
 
-    # EXTREMELY VULNERABLE: Nested quantifiers (a+)+
-    # This is the canonical ReDoS example
     username_pattern = /^(a+)+$/
 
     begin
@@ -78,8 +61,6 @@ class TutorialsController < ApplicationController
     end
   end
 
-  # SECURE: Fixed version using simpler regex
-  # This shows the proper way to validate without ReDoS risk
   def redos_email_safe
     email = params[:email]
 
@@ -105,10 +86,6 @@ class TutorialsController < ApplicationController
     end
   end
 
-  # VULNERABILITY A03:2025 - Software Supply Chain Failures
-  # This endpoint demonstrates various supply chain security issues
-  #
-  # Tutorial: See wiki for A03 exploitation details
   def supply_chain
     render json: {
       vulnerabilities: [

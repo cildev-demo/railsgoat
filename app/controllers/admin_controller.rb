@@ -33,9 +33,6 @@ class AdminController < ApplicationController
   def update_user
     user = User.find_by_id(params[:admin_id])
     if user
-      # VULNERABILITY: Using params[:user] directly without strong parameters
-      # This allows mass assignment of any user attribute including 'admin'
-      # See wiki: Extras:-Mass-Assignment-Admin-Role.md
       user_params = params[:user].to_unsafe_h if params[:user].respond_to?(:to_unsafe_h)
       user_params ||= params[:user]
 
